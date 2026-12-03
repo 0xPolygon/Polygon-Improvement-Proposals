@@ -1,11 +1,11 @@
 ---
-PIP: To be assigned by PIP Editors
+PIP: 95
 Title: Recovery of Funds Held in Blocked Addresses Following the Polymarket and Binance Incidents
 Description: The Salvador hardfork installs a fixed, sweep-only contract at five blocked attacker-controlled addresses so that anyone can send their native POL, in an ordinary transaction, to a recovery address verified by Polymarket or Binance
 Author: Polymarket, Binance (presenters); Adam Dossa
 Discussion: https://forum.polygon.technology/t/pip-proposal-recovery-of-funds-held-in-blocked-addresses-following-the-polymarket-and-binance-incidents/22497
 Status: Draft
-Type: Core
+Type: Accepted
 Date: 2026-11-04
 ---
 
