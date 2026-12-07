@@ -2,7 +2,7 @@
 PIP: 95
 Title: Recovery of Funds Held in Blocked Addresses Following the Polymarket and Binance Incidents
 Description: The Salvador hardfork installs a fixed, sweep-only contract at five blocked attacker-controlled addresses so that anyone can send their native POL, in an ordinary transaction, to a recovery address verified by Polymarket or Binance
-Author: Polymarket, Binance (presenters); Adam Dossa
+Author: Binance & Polymarket, presented by Polygon Labs
 Discussion: https://forum.polygon.technology/t/pip-proposal-recovery-of-funds-held-in-blocked-addresses-following-the-polymarket-and-binance-incidents/22497
 Status: Draft
 Type: Accepted
@@ -57,12 +57,12 @@ Polygon PoS validators are not asked to adjudicate disputes or to freeze or move
 | Network | Polygon PoS mainnet (Bor); rehearsed first on Amoy |
 | Asset in scope | Native POL balance (the gas token, also exposed as an ERC-20 at `0x0000000000000000000000000000000000001010`). Other tokens are out of scope; the USDT at 0x5227…2f8c is already frozen by Tether |
 | Fork name | Salvador (`SalvadorBlock` in the Bor chain configuration) |
-| Mainnet activation block | 98,803,800 (expected around 10 December 2026, 14:00 UTC) |
-| Amoy activation block | 54,483,500 (expected around 3 December 2026, 14:00 UTC) |
+| Mainnet activation block | 99,034,200 (expected around 14 December 2026, 14:00 UTC) |
+| Amoy activation block | 54,483,500 (activated on 3 December 2026 at 13:58:32 UTC) |
 | Polymarket recovery address | [`0x4dF687032B087e3e922d7cbBA38aF4FbB026EEDC`](https://polygonscan.com/address/0x4dF687032B087e3e922d7cbBA38aF4FbB026EEDC): a Safe v1.4.1 multisig, 3-of-7, deployed at the same address on mainnet and Amoy |
 | Binance recovery address | [`0xd9fD39103674Cb061D64D9c3b73b878dBe610B80`](https://polygonscan.com/address/0xd9fD39103674Cb061D64D9c3b73b878dBe610B80) |
-| Client release | Bor v2.13.0 for mainnet. Amoy runs the v2.13.0 pre-releases (v2.13.0-beta2 or later) |
-| Fork ID from the activation block | Mainnet `0xa19b27ae`, Amoy `0xdbfe071c` |
+| Client release | Bor v2.13.0 |
+| Fork ID from the activation block | Mainnet `0xf97dd23d`, Amoy `0xdbfe071c` |
 
 The Polymarket recovery address replaces the one in the original forum post (`0x3dcE0a29139A851Da1dFCa56Af8e8a6440b4D952`), as Polymarket stated in the discussion thread on 17 November 2026. The new Safe has the same signers as the old one.
 
@@ -153,7 +153,7 @@ From block F+1, for each Class A address:
 2. **The private key can no longer act.** Under EIP-3607, which Bor enforces, an account that has code cannot originate a transaction, so a transaction signed by the attacker's key for one of these addresses is invalid. An EIP-7702 authorization signed by that key is skipped, because the account already holds code that is not a delegation, so the key cannot replace the Sweeper either.
 3. **Native POL sent to the address reverts.** The Sweeper has no `receive` or fallback function, so plain transfers, transfers through the `0x…1010` POL token and bridge deposits to these addresses fail and move nothing. A bridge deposit to one of them after F is recorded by the state receiver as a failed state sync.
 
-The sweeps are ordinary, signed transactions with receipts and events. After activation on each network, Polygon Labs expects to submit the five `sweep()` calls and publish their transaction hashes and the amounts delivered, but any account may call `sweep()` first and the result is the same.
+The sweeps are ordinary, signed transactions with receipts and events. Polygon Labs will not submit them. Any account can call `sweep()`, and the calls are expected to come from the community, Binance or Polymarket after activation. Whoever calls it, the result is the same: the full balance goes to the recovery address in the code.
 
 ### 4. Recovery address verification
 
@@ -162,6 +162,8 @@ Before activation, each presenter will:
 1. Provide the recovery address in the PIP discussion thread.
 2. Prove control, for example with a message signed by the address or a transaction from it, confirmed by Polygon Labs.
 3. Confirm in writing that the address is theirs to receive these funds.
+
+Both presenters have proved control of their recovery addresses, Polymarket by operating its Safe on Amoy.
 
 The recovery addresses are fixed in the client release. Changing either one after the release is tagged would need a new client release before block F.
 
@@ -181,12 +183,13 @@ The fork activates only if all of the following hold at the time of the final vo
 | 4 November 2026 | PIP proposal posted on the Polygon forum |
 | 5 November 2026, 14:30 UTC | Presentation at the Polygon Protocol Governance Call (PPGC) |
 | 30 November 2026 | Bor v2.13.0-beta2 released for Amoy with Salvador at block 54,483,500 |
-| Amoy block 54,483,500 (around 3 December 2026, 14:00 UTC) | Fork activates on Amoy. Rehearsal: the test POL held by the five addresses on Amoy is swept to the two recovery addresses, and the install, the key lock-out and the revert on incoming value are checked on a live network |
-| Before mainnet | Bor v2.13.0 released. Validators, RPC providers, exchanges and explorers notified. Polygon validator operations expects about 70 to 80% of stake to reach the required version quickly after release |
-| Mainnet block 98,803,800 (around 10 December 2026, 14:00 UTC) | Fork activates on mainnet |
-| After mainnet block 98,803,800 | `sweep()` called on the five addresses; transaction hashes and amounts published. Block-list entries reviewed: Class A entries once the addresses are swept, Class B entries on Binance's confirmation |
+| 3 December 2026, 13:58:32 UTC | Fork activated on Amoy at block 54,483,500. A full recovery rehearsal followed: `sweep()` moved the test POL held at the blocked addresses to the recovery address in the code |
+| 7 December 2026 | Bor v2.13.0 released, with the mainnet activation moved from block 98,803,800 to 99,034,200 so that node operators and exchanges have more time to upgrade |
+| Before mainnet activation | Validators, RPC providers, exchanges and explorers notified. Polygon validator operations expects about 70 to 80% of stake to reach the required version quickly after release |
+| Mainnet block 99,034,200 (around 14 December 2026, 14:00 UTC) | Fork activates on mainnet |
+| After mainnet block 99,034,200 | Anyone, expected to be the community, Binance or Polymarket, calls `sweep()` on the five addresses. Block-list entries reviewed: Class A entries once the addresses are swept, Class B entries on Binance's confirmation |
 
-The expected times are projections from the recent block cadence (about 1.0 s per block on Amoy and 1.5 s on mainnet); the block numbers are what the client uses.
+The mainnet time is a projection from the block cadence (about 1.5 s per block); the block number is what the client uses.
 
 ## Rationale
 
@@ -225,13 +228,14 @@ Heimdall, the StakeManager and the bridge contracts are unchanged, and no state 
   * the fork height and code match across the Go chain presets and the packaged genesis files, and the fork ID checksums match.
 * The Sweeper repository's tests: Foundry unit and fuzz tests, mainnet-fork tests that install the runtime at the real addresses and sweep them (including into a Safe, a reverting contract and a re-entering contract), checks that ERC-20 balances do not move and that native value sent after the install reverts, including a bridge deposit through the state receiver.
 * Formal verification of the exact installed bytes with hevm: no storage writes, no `CREATE`, `DELEGATECALL`, `CALLCODE` or `SELFDESTRUCT`, and no dependence on the caller; any call with value or an unknown selector reverts; `sweep()` credits `RECOVERY` with exactly the balance; a rejecting `RECOVERY` makes `sweep()` revert; re-entry cannot change the outcome.
-* The Amoy rehearsal described in section 6.
+* The Amoy activation and full recovery rehearsal described in section 6.
 * A node that has not upgraded must reject block F.
 
 ## Reference Implementation
 
 * Bor PR [#2546](https://github.com/0xPolygon/bor/pull/2546): the Salvador hardfork (chain configuration, Sweeper runtimes and tests).
-* Bor PR [#2577](https://github.com/0xPolygon/bor/pull/2577): Salvador on the v2.13.0 release branch at the heights in this PIP.
+* Bor PR [#2577](https://github.com/0xPolygon/bor/pull/2577): Salvador on the v2.13.0 release branch, with the Amoy height in this PIP.
+* Bor PR [#2614](https://github.com/0xPolygon/bor/pull/2614): the mainnet height in this PIP and the final v2.13.0 release.
 * Sweeper contract, build script, tests and formal proofs: [github.com/0xPolygon/sweeper](https://github.com/0xPolygon/sweeper).
 
 ## Security Considerations
