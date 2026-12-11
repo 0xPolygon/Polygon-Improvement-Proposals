@@ -9,6 +9,8 @@ Type: Interface
 Date: 2023-08-02
 ---
 
+> **Deprecated.** `bor_sendRawTransactionConditional` has been off by default since Bor v2.11.0 and is removed from Bor starting with the next release. See [Deprecation](#deprecation).
+
 ## Abstract 
 
 The Ethereum researchers have put forth a proposal for a new RPC endpoint called `eth_sendRawTransactionConditional` (implemented as `bor_sendRawTransactionConditional`), which is designed to facilitate the bundled transactions introduced in [EIP-4337](https://eips.ethereum.org/EIPS/eip-4337). This proposal has been successfully implemented in [PR#945](https://github.com/maticnetwork/bor/pull/945) within the Bor client in the `bor` namespace. The plan is to incorporate this endpoint into Bor's Mumbai and Mainnet versions to provide support for bundled transactions.
@@ -101,6 +103,25 @@ This PIP has no effect on the consensus rules of the network and aims to add one
 ## Reference Implementation
 
 - [New RPC endpoint (bor_sendRawTransactionConditional) to support EIP-4337 Bundled Transactions](https://github.com/maticnetwork/bor/pull/945)
+
+## Deprecation
+
+*Added 2026-12-11. This section is a non-normative note; the specification above is unchanged as a record of the original proposal.*
+
+`bor_sendRawTransactionConditional` is deprecated and removed from Bor.
+
+- Since Bor v2.11.0, `txpool.conditional` defaults to `false` and the endpoint refuses requests unless an operator opts in.
+- Conditional transactions are never gossiped, so they can only be included when sent directly to the node that produces the next block. Since [PIP-64](https://github.com/0xPolygon/Polygon-Improvement-Proposals/blob/main/PIPs/PIP-64.md) (VEBloP), blocks are produced by a small set of elected block producers whose RPC endpoints are not public, so there is no node a bundler can send a conditional transaction to that would include it.
+- Keeping the dormant code has a cost: it needs Bor-specific handling in the transaction pool, block building and transaction propagation, which every upstream go-ethereum merge has to carry and test.
+
+Starting with the next Bor release ([bor#2630](https://github.com/0xPolygon/bor/pull/2630)):
+
+- Calls to `bor_sendRawTransactionConditional` return the standard "method not found" error (`-32601`). Clients should submit through `eth_sendRawTransaction`, or through Polygon's private transaction submission endpoint if they need protection from frontrunning.
+- `txpool.conditional`, `txpool.conditionallifetime` and `txpool.conditionalslots` are still accepted for one release so existing configurations keep working. They have no effect and log a warning at startup, and are removed in a later release.
+
+The removal has no effect on consensus. Blocks, transactions and their encoding are unchanged.
+
+Discussion: TBD
 
 ## Copyright
 All copyrights and related rights in this work are waived under [CCO 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/legalcode).
